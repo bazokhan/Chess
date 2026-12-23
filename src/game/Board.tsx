@@ -242,7 +242,8 @@ export const Board = ({
             (hint.slice(0, 2) === label || hint.slice(2, 4) === label) &&
             'is-hint',
           isTarget && (targets.get(square) ? 'is-capture' : 'is-target'),
-          isMine(square) && 'is-mine'
+          isMine(square) && 'is-mine',
+          dragging ? 'has-dragging' : start && 'has-sliding'
         ]
         return (
           <button
@@ -276,7 +277,8 @@ export const Board = ({
         )
       })}
 
-      {promotion && (
+      {/* `movable` can turn null one render before `promotion` is cleared */}
+      {promotion && movable && (
         <div className="promotion" role="dialog" aria-label="Choose a piece">
           <p>Promote to</p>
           <div>

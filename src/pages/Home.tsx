@@ -17,7 +17,7 @@ const opera = OPERA_GAME.split(' ').reduce(
 const FACTS = [
   {
     title: 'Bitboards',
-    text: 'Each kind of piece is one 64-bit number, one bit per square. The engine reads attacks with bit operations instead of walking over a list of pieces.'
+    text: 'Each kind of piece is one 64-bit number, one bit per square. The engine reads attacks with bit operations instead of checking square by square.'
   },
   {
     title: 'Checked move by move',
@@ -71,9 +71,7 @@ export const HomePage = () => {
               <Link className="primary" to="/chess">
                 Play the engine
               </Link>
-              <a href={REPO_URL} target="_blank" rel="noreferrer">
-                Read the code
-              </a>
+              <Link to="/chess?mode=watch">Watch it play Stockfish</Link>
             </div>
           </div>
           <figure>
@@ -110,14 +108,24 @@ export const HomePage = () => {
               </div>
             ))}
           </dl>
+          <p className="more">
+            <Link to="/engine">See each part running, step by step</Link> or{' '}
+            <a href={REPO_URL} target="_blank" rel="noreferrer">
+              read the code
+            </a>
+          </p>
         </section>
 
         <footer>
           <p>
             Made by <a href="https://mo-baz.com">Mohamed Elbaz</a>. The{' '}
             <Link to="/original">original version</Link> and its older rules are
-            kept as an archive, next to a small{' '}
-            <Link to="/tictactoe">tic-tac-toe</Link> test bed. Other projects:{' '}
+            kept as an archive. Stockfish 19 runs here under the{' '}
+            <a href="/stockfish/Copying.txt">GPLv3</a> (
+            <a href="https://github.com/nmrugg/stockfish.js/tree/v19.0.2">
+              source
+            </a>
+            ). Other projects:{' '}
             <a href="https://my-game-engine-zeta.vercel.app/">MyGameEngine</a>{' '}
             and <a href="https://gamercury.trugraph.io/">Gamercury</a>.
           </p>

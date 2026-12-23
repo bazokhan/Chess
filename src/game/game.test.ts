@@ -2,6 +2,7 @@ import { puzzles } from 'data/puzzles'
 import {
   Game,
   fenAt,
+  forcesMate,
   newGame,
   parseFen,
   play,
@@ -107,4 +108,19 @@ it('every puzzle solution is legal and ends in checkmate', () => {
       resultOf(playAll(puzzle.moves, puzzle.fen))
     ]).toMatchObject([puzzle.id, { reason: 'Checkmate' }])
   }
+})
+
+describe('judging puzzle answers', () => {
+  it('accepts the stored answer to every puzzle', () => {
+    for (const { fen, moves, source } of puzzles) {
+      const game = playAll(moves.split(' ').slice(0, 2).join(' '), fen)
+      expect(forcesMate(fenAt(game), source === 'mateIn1' ? 0 : 1)).toBe(true)
+    }
+  })
+
+  it('sees that a quiet move lets the mate slip', () => {
+    const fen = '6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1'
+    expect(forcesMate(fenAt(playAll('a1a8', fen)), 0)).toBe(true)
+    expect(forcesMate(fenAt(playAll('a1a7', fen)), 0)).toBe(false)
+  })
 })

@@ -1,7 +1,7 @@
 import { BitboardPosition, PieceIndex } from './types'
 import { iterateBits } from './bitops'
 
-const MATERIAL: Record<PieceIndex, number> = {
+export const MATERIAL: Record<PieceIndex, number> = {
   [PieceIndex.WP]: 100,
   [PieceIndex.WN]: 320,
   [PieceIndex.WB]: 330,
@@ -69,6 +69,16 @@ const PST: Record<number, number[]> = {
   [PieceIndex.BB]: BISHOP_PST,
   [PieceIndex.BR]: ROOK_PST,
   [PieceIndex.BQ]: QUEEN_PST
+}
+
+/** White's tables from a8 to h1, by piece letter, for the page that explains them. */
+export const SQUARE_TABLES = {
+  p: PAWN_PST,
+  n: KNIGHT_PST,
+  b: BISHOP_PST,
+  r: ROOK_PST,
+  q: QUEEN_PST,
+  k: KING_MIDDLE_PST
 }
 
 const mirrorSquare = (square: number) => {

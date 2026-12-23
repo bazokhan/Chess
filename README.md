@@ -30,9 +30,11 @@ ago, then rewrote it with bitboards.
 ## Pages
 
 - `/` what this is and how it works
-- `/chess` play the computer, play a friend, or solve puzzles
+- `/engine` the engine explained, with the real code running in the page
+- `/chess` play the computer, watch two engines play each other, play a friend,
+  or solve puzzles
 - `/original` the first version, kept as an archive with its own older rules
-- `/tictactoe` a small test bed for search ideas
+- `/tictactoe` tic-tac-toe with full minimax, showing how it scores each square
 
 ## Tech stack
 
@@ -70,6 +72,8 @@ Open <http://localhost:5173>.
 - `pnpm run solvePuzzle` - run puzzle-solving script
 - `pnpm run readChessPuzzles` - parse/read chess puzzle data
 - `pnpm run botMatch` - run bot-vs-bot script
+- `pnpm run stockfishMatch 1800 300` - play the engine against Stockfish set to
+  1800, at 300 ms a move
 
 ## Other projects
 
@@ -84,6 +88,11 @@ Open <http://localhost:5173>.
 
 Chess piece icons: [Font Awesome Free](https://fontawesome.com), CC BY 4.0.
 
+Sparring partner: [Stockfish.js 19.0.2](https://github.com/nmrugg/stockfish.js/tree/v19.0.2)
+by Chess.com and the Stockfish authors, GPLv3. It is an unmodified, separate
+program in `public/stockfish`, with its own licence, and only exchanges UCI text
+messages with this app. My engine shares no code with it.
+
 ## License
 
-MIT
+MIT, except `public/stockfish` (GPLv3)

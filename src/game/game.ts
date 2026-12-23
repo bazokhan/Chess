@@ -11,7 +11,8 @@ import {
   createBitboardPositionFromFen,
   createFenMove,
   makeMove,
-  squareToIndex
+  squareToIndex,
+  unmakeMove
 } from 'controller/chess/engine/bitboard/position'
 import {
   generateLegalMoves,
@@ -194,6 +195,28 @@ export const resultOf = (game: Game): Result => {
     return draw('Same position three times')
   }
   return { over: false, check }
+}
+
+/**
+ * After a move, can the side that made it still force mate within `moves` more
+ * of its own moves, whatever the reply? Tries every line, so keep `moves` small.
+ */
+export const forcesMate = (fen: string, moves: number): boolean => {
+  const position = positionFromFen(fen)
+  const replies = generateLegalMoves(position)
+  if (!replies.length) return isInCheck(position, position.sideToMove)
+  if (moves <= 0) return false
+  return replies.every((reply) => {
+    const undo = makeMove(position, reply)
+    const answered = generateLegalMoves(position).some((move) => {
+      const undoMove = makeMove(position, move)
+      const mates = forcesMate(toFen(position), moves - 1)
+      unmakeMove(position, move, undoMove)
+      return mates
+    })
+    unmakeMove(position, reply, undo)
+    return answered
+  })
 }
 
 /** Returns a clean FEN, or an explanation of what is wrong with it. */
