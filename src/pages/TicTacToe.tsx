@@ -98,8 +98,8 @@ export const TicTacToePage: FC = () => {
     return (
       <span
         className={`select-none text-[clamp(2rem,8vw,3.2rem)] font-black leading-none ${
-          innerGame.winner === piece ? 'animate-bounce' : ''
-        }`}
+          piece === 1 ? 'text-[#8a2f86]' : 'text-[#1f6b8a]'
+        } ${innerGame.winner === piece ? 'animate-bounce' : ''}`}
       >
         {selected.value}
       </span>
@@ -181,7 +181,7 @@ export const TicTacToePage: FC = () => {
             </div>
           </div>
 
-          <Paragraph className="mt-2 border-[#b48ee6] bg-[#fff7ff] py-2 text-center text-[#5d2f7f]">
+          <Paragraph className="mt-2 border-[#b48ee6] bg-[#fff7ff] py-2 text-center font-bold !text-[#5d2f7f]">
             {winnerText}
           </Paragraph>
         </Column>
