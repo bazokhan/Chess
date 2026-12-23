@@ -3,10 +3,15 @@ import { Column } from 'components/layouts/Column'
 import { GameLayout } from 'components/layouts/GameLayout'
 import { Paragraph } from 'components/ui/Paragraph'
 import { Seo } from 'components/Seo'
-import { Dispatch, FC, SetStateAction, useEffect, useMemo, useState } from 'react'
+import {
+  Dispatch,
+  FC,
+  SetStateAction,
+  useEffect,
+  useMemo,
+  useState
+} from 'react'
 import { Subject } from 'rxjs'
-import loldoll from 'assets/tictactoe/loldoll.png'
-import minecraftsupersword from 'assets/tictactoe/mcsword.png'
 
 const game = new TicTacToe(3)
 
@@ -53,25 +58,22 @@ const store = {
 type TokenOption = {
   id: string
   label: string
-  kind: 'emoji' | 'image'
   value: string
 }
 
 const tokenOptions: TokenOption[] = [
-  { id: 'sword', label: 'Sword', kind: 'image', value: minecraftsupersword },
-  { id: 'doll', label: 'Doll', kind: 'image', value: loldoll },
-  { id: 'chalk-x', label: 'Chalk X', kind: 'emoji', value: '✖' },
-  { id: 'chalk-o', label: 'Chalk O', kind: 'emoji', value: '◯' },
-  { id: 'rocket', label: 'Rocket', kind: 'emoji', value: '🚀' },
-  { id: 'unicorn', label: 'Unicorn', kind: 'emoji', value: '🦄' },
-  { id: 'dino', label: 'Dino', kind: 'emoji', value: '🦖' },
-  { id: 'star', label: 'Star', kind: 'emoji', value: '⭐' }
+  { id: 'x', label: 'X', value: 'X' },
+  { id: 'o', label: 'O', value: 'O' },
+  { id: 'rocket', label: 'Rocket', value: '🚀' },
+  { id: 'unicorn', label: 'Unicorn', value: '🦄' },
+  { id: 'dino', label: 'Dino', value: '🦖' },
+  { id: 'star', label: 'Star', value: '⭐' }
 ]
 
 export const TicTacToePage: FC = () => {
   const [innerGame, setInnerGame] = useState(game)
-  const [xTokenId, setXTokenId] = useState('sword')
-  const [oTokenId, setOTokenId] = useState('doll')
+  const [xTokenId, setXTokenId] = useState('x')
+  const [oTokenId, setOTokenId] = useState('o')
 
   useEffect(() => {
     const subscription = store.subscribe(setInnerGame)
@@ -80,32 +82,22 @@ export const TicTacToePage: FC = () => {
   }, [])
 
   const xToken = useMemo(
-    () => tokenOptions.find((option) => option.id === xTokenId) ?? tokenOptions[0],
+    () =>
+      tokenOptions.find((option) => option.id === xTokenId) ?? tokenOptions[0],
     [xTokenId]
   )
   const oToken = useMemo(
-    () => tokenOptions.find((option) => option.id === oTokenId) ?? tokenOptions[1],
+    () =>
+      tokenOptions.find((option) => option.id === oTokenId) ?? tokenOptions[1],
     [oTokenId]
   )
 
   const renderToken = (piece: number) => {
     if (piece === 0) return null
     const selected = piece === 1 ? xToken : oToken
-    if (selected.kind === 'image') {
-      return (
-        <img
-          src={selected.value}
-          className={`h-[72%] w-[72%] object-contain drop-shadow-[0_4px_8px_rgba(0,0,0,0.35)] ${
-            innerGame.winner === piece ? 'animate-bounce' : ''
-          }`}
-          alt={selected.label}
-          draggable={false}
-        />
-      )
-    }
     return (
       <span
-        className={`select-none text-[clamp(2rem,8vw,3.2rem)] leading-none ${
+        className={`select-none text-[clamp(2rem,8vw,3.2rem)] font-black leading-none ${
           innerGame.winner === piece ? 'animate-bounce' : ''
         }`}
       >
@@ -153,23 +145,32 @@ export const TicTacToePage: FC = () => {
             <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#6b4f8f]">
               TicTacToe Playground
             </p>
-            <h2 className="text-xl font-black text-[#4e2f75] md:text-2xl">TicTacToe Board</h2>
+            <h2 className="text-xl font-black text-[#4e2f75] md:text-2xl">
+              TicTacToe Board
+            </h2>
             <p className="mx-auto mt-1 hidden max-w-xl text-xs font-semibold text-[#5b4a72] md:block">
-              A colorful, playful interface with customizable tokens for quick local
-              matches and AI experiments.
+              A colorful, playful interface with customizable tokens for quick
+              local matches and AI experiments.
             </p>
           </div>
 
           <div className="flex min-h-0 flex-1 items-center justify-center py-3 md:py-4">
             <div className="ttt-board-wrap w-full max-w-[min(70vw,calc(100dvh-500px))] xl:max-w-[min(44vw,calc(100dvh-430px))]">
-              <div className="ttt-board" style={{ gridTemplateColumns: `repeat(${3}, minmax(0, 1fr))` }}>
+              <div
+                className="ttt-board"
+                style={{ gridTemplateColumns: `repeat(${3}, minmax(0, 1fr))` }}
+              >
                 {innerGame.board.map((piece, index) => (
                   <button
                     key={`square-${index}`}
                     type="button"
                     className="ttt-cell"
                     onClick={() => {
-                      if (innerGame.winner !== null || innerGame.board[index] !== 0) return
+                      if (
+                        innerGame.winner !== null ||
+                        innerGame.board[index] !== 0
+                      )
+                        return
                       store.makeMove(index)
                     }}
                   >
@@ -190,21 +191,27 @@ export const TicTacToePage: FC = () => {
           <div className="grid grid-cols-3 gap-2">
             <button
               type="button"
-              className={`ttt-mode-btn ${aiMode === 'x' ? 'ttt-mode-btn-active' : ''}`}
+              className={`ttt-mode-btn ${
+                aiMode === 'x' ? 'ttt-mode-btn-active' : ''
+              }`}
               onClick={store.aiPlayAsX}
             >
               X
             </button>
             <button
               type="button"
-              className={`ttt-mode-btn ${aiMode === 'o' ? 'ttt-mode-btn-active' : ''}`}
+              className={`ttt-mode-btn ${
+                aiMode === 'o' ? 'ttt-mode-btn-active' : ''
+              }`}
               onClick={store.aiPlayAsY}
             >
               O
             </button>
             <button
               type="button"
-              className={`ttt-mode-btn ${aiMode === 'both' ? 'ttt-mode-btn-active' : ''}`}
+              className={`ttt-mode-btn ${
+                aiMode === 'both' ? 'ttt-mode-btn-active' : ''
+              }`}
               onClick={store.aiPlayAsBoth}
             >
               X + O
@@ -217,15 +224,13 @@ export const TicTacToePage: FC = () => {
               <button
                 key={`x-${option.id}`}
                 type="button"
-                className={`ttt-token-btn ${xTokenId === option.id ? 'ttt-token-btn-active' : ''}`}
+                className={`ttt-token-btn ${
+                  xTokenId === option.id ? 'ttt-token-btn-active' : ''
+                }`}
                 onClick={() => setXTokenId(option.id)}
               >
                 <span className="ttt-token-badge">
-                  {option.kind === 'emoji' ? (
-                    <span>{option.value}</span>
-                  ) : (
-                    <img src={option.value} alt={option.label} className="h-6 w-6 object-contain" />
-                  )}
+                  <span>{option.value}</span>
                 </span>
                 <span>{option.label}</span>
               </button>
@@ -238,15 +243,13 @@ export const TicTacToePage: FC = () => {
               <button
                 key={`o-${option.id}`}
                 type="button"
-                className={`ttt-token-btn ${oTokenId === option.id ? 'ttt-token-btn-active' : ''}`}
+                className={`ttt-token-btn ${
+                  oTokenId === option.id ? 'ttt-token-btn-active' : ''
+                }`}
                 onClick={() => setOTokenId(option.id)}
               >
                 <span className="ttt-token-badge">
-                  {option.kind === 'emoji' ? (
-                    <span>{option.value}</span>
-                  ) : (
-                    <img src={option.value} alt={option.label} className="h-6 w-6 object-contain" />
-                  )}
+                  <span>{option.value}</span>
                 </span>
                 <span>{option.label}</span>
               </button>
@@ -254,10 +257,18 @@ export const TicTacToePage: FC = () => {
           </div>
 
           <div className="mt-2 grid grid-cols-2 gap-2">
-            <button type="button" className="chess-overlay-btn justify-center" onClick={store.printBoard}>
+            <button
+              type="button"
+              className="chess-overlay-btn justify-center"
+              onClick={store.printBoard}
+            >
               Console board
             </button>
-            <button type="button" className="chess-overlay-btn justify-center" onClick={store.reset}>
+            <button
+              type="button"
+              className="chess-overlay-btn justify-center"
+              onClick={store.reset}
+            >
               Reset game
             </button>
           </div>
