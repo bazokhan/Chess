@@ -1,153 +1,128 @@
-import { Column } from 'components/layouts/Column'
-import { ScrollLayout } from 'components/layouts/ScrollLayout'
-import { Paragraph } from 'components/ui/Paragraph'
 import { Seo } from 'components/Seo'
-import { ExternalLink, Sparkles, Sword } from 'lucide-react'
+import { Board } from 'game/Board'
+import { newGame, play, START_FEN } from 'game/game'
+import { REPO_URL, SiteHeader } from 'game/SiteHeader'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import heroImage from 'assets/home/chess-hero.jpg'
+import 'styles/play.css'
 
-const projects = [
+// Morphy's "Opera Game", Paris 1858
+const OPERA_GAME =
+  'e2e4 e7e5 g1f3 d7d6 d2d4 c8g4 d4e5 g4f3 d1f3 d6e5 f1c4 g8f6 f3b3 d8e7 b1c3 c7c6 c1g5 b7b5 c3b5 c6b5 c4b5 b8d7 e1c1 a8d8 d1d7 d8d7 h1d1 e7e6 b5d7 f6d7 b3b8 d7b8 d1d8'
+const opera = OPERA_GAME.split(' ').reduce(
+  (game, uci) => play(game, uci) ?? game,
+  newGame()
+)
+
+const FACTS = [
   {
-    href: 'https://mo-baz.com',
-    title: 'mo-baz.com',
-    subtitle: 'Mohamed Elbaz - Software Developer & Product Builder',
-    description:
-      'Personal website with professional profiles, selected products/prototypes, and portfolio links across web, games, tooling, and AI projects.'
+    title: 'Bitboards',
+    text: 'Each kind of piece is one 64-bit number, one bit per square. The engine reads attacks with bit operations instead of walking over a list of pieces.'
   },
   {
-    href: 'https://my-game-engine-zeta.vercel.app/',
-    title: 'MyGameEngine',
-    subtitle: 'Playful Game Engine Lab',
-    description:
-      'A hub of game experiments (physics, strategy, clicker, and 3D editor ideas) focused on quick iteration.'
+    title: 'Checked move by move',
+    text: 'The move generator matches the published position counts for five standard test positions, including castling, en passant and promotion.'
   },
   {
-    href: 'https://gamercury.lovable.app/',
-    title: 'Gamercury Studio',
-    subtitle: 'Indie Mobile Apps & Games',
-    description:
-      'Portfolio site for released and in-progress mobile projects across productivity, arcade, and strategy genres.'
+    title: 'Search',
+    text: 'It looks deeper step by step with alpha-beta search. It remembers positions it has seen, tries promising moves first, and finishes every exchange before judging it.'
+  },
+  {
+    title: 'One rulebook',
+    text: 'The board asks the engine which moves are legal, so the two can never disagree. The search runs in a web worker and the page never freezes.'
   }
 ]
 
 export const HomePage = () => {
+  const [ply, setPly] = useState(0)
+  const [playing, setPlaying] = useState(
+    () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  )
+  const total = opera.plies.length
+
+  useEffect(() => {
+    if (!playing) return
+    const timer = window.setTimeout(
+      () => setPly(ply === total ? 0 : ply + 1),
+      ply === total ? 5000 : 1100
+    )
+    return () => window.clearTimeout(timer)
+  }, [ply, playing, total])
+
   return (
-    <ScrollLayout>
+    <div className="play">
       <Seo
-        title="Chess Engine Playground | Legacy to Bitboards"
-        description="A board games playground focused on a chess engine rewrite from legacy architecture to bitboards, with interactive chess and TicTacToe pages."
+        title="Baz Chess: a chess engine written from scratch in TypeScript"
+        description="A chess engine by Mohamed Elbaz, rewritten with bitboards in TypeScript. Play it in your browser, solve puzzles, or read the code."
         path="/"
-        image={heroImage}
-        keywords="chess engine, bitboards, chess ai, algorithms, game development, tictactoe"
+        keywords="chess engine, bitboards, typescript, alpha-beta search, play chess"
       />
-      <div className="w-full space-y-4 pb-6">
-        <Column className="home-hero-shell relative overflow-hidden">
-          <div className="home-grid-overlay" />
-          <span className="chess-chip home-chip">Board Games Lab</span>
-          <div className="mt-3 grid gap-4 xl:grid-cols-[1.3fr_0.9fr] xl:items-center">
-            <div className="space-y-3">
-              <h1 className="text-3xl font-black text-white md:text-4xl 2xl:text-5xl">
-                Chess engine evolution, from legacy logic to bitboards
-              </h1>
-              <Paragraph>
-                This project began as an older chess engine implementation and was
-                rewritten with bitboards to improve performance and architecture.
-              </Paragraph>
-              <Paragraph>
-                It remains an active playground for engine development, evaluation
-                tuning, and algorithm experimentation.
-              </Paragraph>
-              <div className="mt-2 flex flex-col gap-2 md:flex-row md:items-center">
-                <Link to="/chess" className="home-primary-cta">
-                  <Sword className="h-5 w-5" />
-                  Open Chess Playground
-                </Link>
-                <Link to="/tictactoe" className="home-secondary-cta">
-                  Open TicTacToe
-                </Link>
-              </div>
-            </div>
-            <div className="home-hero-banner">
-              <img
-                src={heroImage}
-                alt="Chess board and pieces"
-                className="home-hero-banner-image"
-              />
-              <div className="home-hero-banner-overlay">
-                Royalty-free image from Pixabay
-              </div>
+      <SiteHeader />
+      <main className="home">
+        <section className="intro">
+          <div>
+            <h1>I wrote a chess engine, then rewrote it with bitboards.</h1>
+            <p>
+              It is plain TypeScript, with no chess library behind it. Play it
+              in your browser, solve a puzzle, or play a friend on the same
+              screen.
+            </p>
+            <div className="actions">
+              <Link className="primary" to="/chess">
+                Play the engine
+              </Link>
+              <a href={REPO_URL} target="_blank" rel="noreferrer">
+                Read the code
+              </a>
             </div>
           </div>
-        </Column>
+          <figure>
+            <Board
+              fen={ply ? opera.plies[ply - 1].fen : START_FEN}
+              flipped={false}
+              lastMove={ply ? opera.plies[ply - 1].move : undefined}
+              movable={null}
+              checkSquare={null}
+              hint={null}
+              animate
+              onMove={() => undefined}
+            />
+            <figcaption>
+              Morphy’s Opera Game, Paris 1858
+              <button
+                type="button"
+                className="link"
+                onClick={() => setPlaying(!playing)}
+              >
+                {playing ? 'Pause' : 'Play'}
+              </button>
+            </figcaption>
+          </figure>
+        </section>
 
-        <Column className="home-chess-spotlight">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <p className="title m-0 text-[#c4f0ff]">Primary Experience</p>
-              <p className="m-0 text-2xl font-black text-white">Chess Playground</p>
-            </div>
-            <Link to="/chess" className="home-primary-cta">
-              <Sword className="h-5 w-5" />
-              Launch Chess
-            </Link>
-          </div>
-          <p className="m-0 text-sm text-[#d4eaf6]">
-            Full board experience with engine controls, analysis panes, puzzle loading,
-            and telemetry to inspect performance and search behavior.
+        <section className="facts" aria-labelledby="how">
+          <h2 id="how">How it works</h2>
+          <dl>
+            {FACTS.map(({ title, text }) => (
+              <div key={title}>
+                <dt>{title}</dt>
+                <dd>{text}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        <footer>
+          <p>
+            Made by <a href="https://mo-baz.com">Mohamed Elbaz</a>. The{' '}
+            <Link to="/original">original version</Link> and its older rules are
+            kept as an archive, next to a small{' '}
+            <Link to="/tictactoe">tic-tac-toe</Link> test bed. Other projects:{' '}
+            <a href="https://my-game-engine-zeta.vercel.app/">MyGameEngine</a>{' '}
+            and <a href="https://gamercury.trugraph.io/">Gamercury</a>.
           </p>
-        </Column>
-
-        <div className="grid gap-3 xl:grid-cols-[1.2fr_1fr]">
-          <Column>
-            <p className="title m-0">Project Overview</p>
-            <p className="text-xl font-black text-white">What this repo is about</p>
-            <Paragraph>
-              Main focus: compare and improve two chess engine implementations. The
-              legacy engine preserves the original architecture, while the bitboards
-              engine is the modern rewrite under active optimization.
-            </Paragraph>
-            <Paragraph>
-              Supporting pages make concepts visible: board evaluation feedback,
-              move generation checks, and smaller games that keep algorithm
-              experiments fast to iterate.
-            </Paragraph>
-            <div className="mt-2 flex flex-wrap gap-2">
-              <Link to="/chess" className="home-secondary-cta">
-                Chess Page
-              </Link>
-              <Link to="/tictactoe" className="home-secondary-cta">
-                TicTacToe Page
-              </Link>
-            </div>
-          </Column>
-
-          <Column>
-            <div className="home-accent-pill inline-flex items-center gap-2 rounded-full px-4 py-1 text-xs font-semibold uppercase tracking-[0.14em]">
-              <Sparkles className="h-4 w-4" />
-              Other Projects
-            </div>
-            <div className="mt-2 space-y-2">
-              {projects.map((project) => (
-                <div key={project.href} className="home-project-card">
-                  <p className="m-0 text-base font-black text-white">{project.title}</p>
-                  <p className="m-0 text-xs uppercase tracking-[0.08em] text-[#c7beaf]">
-                    {project.subtitle}
-                  </p>
-                  <p className="mt-1 text-sm text-[#d8d0c1]">{project.description}</p>
-                  <a
-                    href={project.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="chess-overlay-btn mt-2 w-full"
-                  >
-                    Visit project <ExternalLink className="h-4 w-4" />
-                  </a>
-                </div>
-              ))}
-            </div>
-          </Column>
-        </div>
-      </div>
-    </ScrollLayout>
+        </footer>
+      </main>
+    </div>
   )
 }

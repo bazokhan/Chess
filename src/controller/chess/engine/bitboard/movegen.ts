@@ -44,7 +44,10 @@ const ROOK_DIRS = [
 ]
 
 const isValid = (x: number, y: number) => x >= 0 && x < 8 && y >= 0 && y < 8
-const indexToXY = (index: number) => ({ x: index % 8, y: Math.floor(index / 8) })
+const indexToXY = (index: number) => ({
+  x: index % 8,
+  y: Math.floor(index / 8)
+})
 const xyToIndex = (x: number, y: number) => y * 8 + x
 
 const KNIGHT_ATTACKS: bigint[] = Array(BOARD_SIZE).fill(0n)
@@ -127,9 +130,36 @@ const slidingAttacks = (
 
 const getKingSquare = (position: BitboardPosition, side: 'w' | 'b') => {
   const kingBoard =
-    side === 'w' ? position.pieces[PieceIndex.WK] : position.pieces[PieceIndex.BK]
+    side === 'w'
+      ? position.pieces[PieceIndex.WK]
+      : position.pieces[PieceIndex.BK]
   if (!kingBoard) return -1
   return bitScanForward(kingBoard & -kingBoard)
+}
+
+const hitByRay = (
+  position: BitboardPosition,
+  square: number,
+  dirs: number[][],
+  slider: number,
+  queen: number
+) => {
+  const startX = square % 8
+  const startY = square >> 3
+  for (const [dx, dy] of dirs) {
+    let x = startX + dx
+    let y = startY + dy
+    while (isValid(x, y)) {
+      const piece = position.board[y * 8 + x]
+      if (piece >= 0) {
+        if (piece === slider || piece === queen) return true
+        break
+      }
+      x += dx
+      y += dy
+    }
+  }
+  return false
 }
 
 export const isSquareAttacked = (
@@ -137,58 +167,19 @@ export const isSquareAttacked = (
   square: number,
   bySide: 'w' | 'b'
 ) => {
-  const target = sqBit(square)
-  const [pawnBoard, knightBoard, bishopBoard, rookBoard, queenBoard, kingBoard] =
-    bySide === 'w'
-      ? [
-          position.pieces[PieceIndex.WP],
-          position.pieces[PieceIndex.WN],
-          position.pieces[PieceIndex.WB],
-          position.pieces[PieceIndex.WR],
-          position.pieces[PieceIndex.WQ],
-          position.pieces[PieceIndex.WK]
-        ]
-      : [
-          position.pieces[PieceIndex.BP],
-          position.pieces[PieceIndex.BN],
-          position.pieces[PieceIndex.BB],
-          position.pieces[PieceIndex.BR],
-          position.pieces[PieceIndex.BQ],
-          position.pieces[PieceIndex.BK]
-        ]
-
-  let attacked = false
-  iterateBits(pawnBoard, (sq) => {
-    if (attacked) return
-    const mask = bySide === 'w' ? PAWN_ATTACKS_WHITE[sq] : PAWN_ATTACKS_BLACK[sq]
-    if ((mask & target) !== 0n) attacked = true
-  })
-  if (attacked) return true
-
-  iterateBits(knightBoard, (sq) => {
-    if (attacked) return
-    if ((KNIGHT_ATTACKS[sq] & target) !== 0n) attacked = true
-  })
-  if (attacked) return true
-
-  iterateBits(bishopBoard | queenBoard, (sq) => {
-    if (attacked) return
-    if ((slidingAttacks(position, sq, BISHOP_DIRS) & target) !== 0n) attacked = true
-  })
-  if (attacked) return true
-
-  iterateBits(rookBoard | queenBoard, (sq) => {
-    if (attacked) return
-    if ((slidingAttacks(position, sq, ROOK_DIRS) & target) !== 0n) attacked = true
-  })
-  if (attacked) return true
-
-  iterateBits(kingBoard, (sq) => {
-    if (attacked) return
-    if ((KING_ATTACKS[sq] & target) !== 0n) attacked = true
-  })
-
-  return attacked
+  // Look outwards from the square: a knight reaches it exactly when a knight
+  // standing on it would reach that knight, and so on for every piece.
+  const { pieces } = position
+  const base = bySide === 'w' ? PieceIndex.WP : PieceIndex.BP
+  const pawnMask =
+    bySide === 'w' ? PAWN_ATTACKS_BLACK[square] : PAWN_ATTACKS_WHITE[square]
+  return (
+    (pawnMask & pieces[base]) !== 0n ||
+    (KNIGHT_ATTACKS[square] & pieces[base + 1]) !== 0n ||
+    (KING_ATTACKS[square] & pieces[base + 5]) !== 0n ||
+    hitByRay(position, square, BISHOP_DIRS, base + 2, base + 4) ||
+    hitByRay(position, square, ROOK_DIRS, base + 3, base + 4)
+  )
 }
 
 export const isInCheck = (position: BitboardPosition, side: 'w' | 'b') => {
@@ -198,7 +189,9 @@ export const isInCheck = (position: BitboardPosition, side: 'w' | 'b') => {
   return isSquareAttacked(position, kingSquare, enemy)
 }
 
-export const generatePseudoLegalMoves = (position: BitboardPosition): BitboardMove[] => {
+export const generatePseudoLegalMoves = (
+  position: BitboardPosition
+): BitboardMove[] => {
   const side = position.sideToMove
   const moves: BitboardMove[] = []
 
@@ -256,7 +249,8 @@ export const generatePseudoLegalMoves = (position: BitboardPosition): BitboardMo
       }
     }
 
-    const captures = side === 'w' ? PAWN_ATTACKS_WHITE[from] : PAWN_ATTACKS_BLACK[from]
+    const captures =
+      side === 'w' ? PAWN_ATTACKS_WHITE[from] : PAWN_ATTACKS_BLACK[from]
     iterateBits(captures, (to) => {
       const target = getPieceAt(position, to)
       const toRank = Math.floor(to / 8)
@@ -339,7 +333,8 @@ export const generatePseudoLegalMoves = (position: BitboardPosition): BitboardMo
   })
 
   iterateBits(position.pieces[queen], (from) => {
-    const attacks = slidingAttacks(position, from, BISHOP_DIRS) |
+    const attacks =
+      slidingAttacks(position, from, BISHOP_DIRS) |
       slidingAttacks(position, from, ROOK_DIRS)
     iterateBits(attacks, (to) => {
       if ((ownOcc & sqBit(to)) !== 0n) return
@@ -370,8 +365,12 @@ export const generatePseudoLegalMoves = (position: BitboardPosition): BitboardMo
     const kingStart = side === 'w' ? squareToIndex('e1') : squareToIndex('e8')
     if (from !== kingStart || isInCheck(position, side)) return
     if (side === 'w') {
-      const canCastleKing = Boolean(position.castlingRights & CastlingRights.WhiteKing)
-      const canCastleQueen = Boolean(position.castlingRights & CastlingRights.WhiteQueen)
+      const canCastleKing = Boolean(
+        position.castlingRights & CastlingRights.WhiteKing
+      )
+      const canCastleQueen = Boolean(
+        position.castlingRights & CastlingRights.WhiteQueen
+      )
       if (
         canCastleKing &&
         getPieceAt(position, squareToIndex('f1')) === null &&
@@ -402,8 +401,12 @@ export const generatePseudoLegalMoves = (position: BitboardPosition): BitboardMo
         })
       }
     } else {
-      const canCastleKing = Boolean(position.castlingRights & CastlingRights.BlackKing)
-      const canCastleQueen = Boolean(position.castlingRights & CastlingRights.BlackQueen)
+      const canCastleKing = Boolean(
+        position.castlingRights & CastlingRights.BlackKing
+      )
+      const canCastleQueen = Boolean(
+        position.castlingRights & CastlingRights.BlackQueen
+      )
       if (
         canCastleKing &&
         getPieceAt(position, squareToIndex('f8')) === null &&
@@ -439,7 +442,9 @@ export const generatePseudoLegalMoves = (position: BitboardPosition): BitboardMo
   return moves
 }
 
-export const generateLegalMoves = (position: BitboardPosition): BitboardMove[] => {
+export const generateLegalMoves = (
+  position: BitboardPosition
+): BitboardMove[] => {
   const side = position.sideToMove
   const candidates = generatePseudoLegalMoves(position)
   const legal: BitboardMove[] = []
@@ -451,4 +456,3 @@ export const generateLegalMoves = (position: BitboardPosition): BitboardMove[] =
   }
   return legal
 }
-

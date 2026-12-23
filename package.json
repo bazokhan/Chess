@@ -1,16 +1,14 @@
 {
-  "name": "reactjs-vite-tailwindcss-boilerplate",
-  "description": "This is a boilerplate build with Vite, React 18, TypeScript, Vitest, Testing Library, TailwindCSS 3, Eslint and Prettier.",
+  "name": "baz-chess",
+  "description": "A chess engine written from scratch in TypeScript with bitboards, playable in the browser.",
   "version": "0.1.0",
   "private": true,
   "author": {
-    "name": "João Paulo Moraes",
-    "email": "joaopaulomoraes@outlook.com",
-    "url": "https://github.com/joaopaulomoraes"
+    "name": "Mohamed Elbaz",
+    "url": "https://mo-baz.com"
   },
   "bugs": {
-    "url": "https://github.com/joaopaulomoraes/reactjs-vite-tailwindcss-boilerplate/issues",
-    "email": "joaopaulomoraes@outlook.com"
+    "url": "https://github.com/bazokhan/Chess/issues"
   },
   "scripts": {
     "dev": "vite",
@@ -62,5 +60,6 @@
     "vite": "^4.4.9",
     "vite-tsconfig-paths": "^4.2.1",
     "vitest": "^0.34.6"
-  }
+  },
+  "homepage": "https://chess.mo-baz.com"
 }

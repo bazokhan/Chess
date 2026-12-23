@@ -1,27 +1,38 @@
-# Chess Engine Playground
+# Baz Chess
 
-A board-games playground centered on a chess engine I originally wrote years ago,
-now rewritten with a modern bitboards approach.
+A chess engine written from scratch in TypeScript, playable at
+[chess.mo-baz.com](https://chess.mo-baz.com). I wrote the first version years
+ago, then rewrote it with bitboards.
 
-This repository is where I keep evolving the engine architecture, testing
-algorithms, and exposing smaller interactive demos that help validate ideas
-quickly.
+## The engine
 
-## Engine story
+`src/controller/chess/engine/bitboard`
 
-- **Legacy engine**: the original implementation with the first generation of
-  move generation and search ideas.
-- **Bitboards engine**: the rewrite focused on performance, cleaner
-  representation, and better extensibility.
-- **Current direction**: continue improving search depth, evaluation quality,
-  telemetry, and analysis tooling.
+- **Position**: one 64-bit number per kind of piece, plus a board array for
+  fast lookups and Zobrist hashes for recognising positions.
+- **Move generator**: checked against the published position counts (perft) for
+  five standard test positions, and against the original engine.
+- **Search**: iterative deepening alpha-beta (principal variation search) with a
+  transposition table, quiescence search, null-move pruning, killer and history
+  move ordering, and draw detection.
+- **Evaluation**: material and piece-square tables. This is the simplest part
+  and the next thing to improve.
 
-## Available pages
+## The game
 
-- `/` Home page with project context and navigation.
-- `/chess` Main chess playground (board interaction, analysis views, telemetry,
-  and engine mode switching).
-- `/tictactoe` Small game sandbox for quick AI/algorithm feedback loops.
+`src/game`
+
+- `game.ts` holds rules, notation (SAN, FEN, PGN) and results. Legal moves come
+  from the engine, so there is a single rulebook.
+- `engine.worker.ts` runs the search in a web worker, so the page never freezes.
+- `Board.tsx` supports mouse, touch, keyboard and screen readers.
+
+## Pages
+
+- `/` what this is and how it works
+- `/chess` play the computer, play a friend, or solve puzzles
+- `/original` the first version, kept as an archive with its own older rules
+- `/tictactoe` a small test bed for search ideas
 
 ## Tech stack
 
@@ -40,22 +51,7 @@ quickly.
 pnpm install
 ```
 
-### 2) Create required local folders
-
-Create these folders at the repository root:
-
-- `logs`
-- `data_sets`
-
-### 3) Generate hash data
-
-```bash
-pnpm run hashing
-```
-
-This command generates `proximityTable.json` in `data_sets`.
-
-### 4) Run the app
+### 2) Run the app
 
 ```bash
 pnpm run dev
@@ -75,19 +71,18 @@ Open <http://localhost:5173>.
 - `pnpm run readChessPuzzles` - parse/read chess puzzle data
 - `pnpm run botMatch` - run bot-vs-bot script
 
-## Notes
-
-- This project intentionally combines product-like UI with algorithm
-  experimentation.
-
 ## Other projects
 
 - [mo-baz.com](https://mo-baz.com) - personal site with portfolio links, product
   experiments, and developer profiles.
 - [MyGameEngine](https://my-game-engine-zeta.vercel.app/) - playful game engine
   lab with multiple experiment modules.
-- [Gamercury Studio](https://gamercury.lovable.app/) - indie portfolio for
+- [Gamercury Studio](https://gamercury.trugraph.io/) - indie portfolio for
   mobile apps and games.
+
+## Credits
+
+Chess piece icons: [Font Awesome Free](https://fontawesome.com), CC BY 4.0.
 
 ## License
 

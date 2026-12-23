@@ -45,6 +45,19 @@ const QUEEN_PST = [
   -20
 ]
 
+const KING_MIDDLE_PST = [
+  -30, -40, -40, -50, -50, -40, -40, -30, -30, -40, -40, -50, -50, -40, -40,
+  -30, -30, -40, -40, -50, -50, -40, -40, -30, -30, -40, -40, -50, -50, -40,
+  -40, -30, -20, -30, -30, -40, -40, -30, -30, -20, -10, -20, -20, -20, -20,
+  -20, -20, -10, 20, 20, 0, 0, 0, 0, 20, 20, 20, 30, 10, 0, 0, 10, 30, 20
+]
+const KING_END_PST = [
+  -50, -40, -30, -20, -20, -30, -40, -50, -30, -20, -10, 0, 0, -10, -20, -30,
+  -30, -10, 20, 30, 30, 20, -10, -30, -30, -10, 30, 40, 40, 30, -10, -30, -30,
+  -10, 30, 40, 40, 30, -10, -30, -30, -10, 20, 30, 30, 20, -10, -30, -30, -30,
+  0, 0, 0, 0, -30, -30, -50, -30, -30, -30, -30, -30, -30, -50
+]
+
 const PST: Record<number, number[]> = {
   [PieceIndex.WP]: PAWN_PST,
   [PieceIndex.WN]: KNIGHT_PST,
@@ -64,20 +77,28 @@ const mirrorSquare = (square: number) => {
   return (7 - y) * 8 + x
 }
 
+/** Centipawns from White's point of view. The tables start at a8, like the board. */
 export const evaluate = (position: BitboardPosition) => {
   let score = 0
-  for (let piece = PieceIndex.WP; piece <= PieceIndex.BK; piece += 1) {
-    iterateBits(position.pieces[piece], (square) => {
-      score += MATERIAL[piece]
-      const pstTable = PST[piece]
-      if (!pstTable) return
-      if (piece <= PieceIndex.WK) {
-        score += pstTable[mirrorSquare(square)] ?? 0
-      } else {
-        score -= pstTable[square] ?? 0
-      }
-    })
+  let heavy = 0
+  for (let square = 0; square < 64; square += 1) {
+    const piece = position.board[square]
+    if (piece < 0 || piece === PieceIndex.WK || piece === PieceIndex.BK)
+      continue
+    const kind = piece % 6
+    if (kind !== PieceIndex.WP) heavy += MATERIAL[kind as PieceIndex]
+    score += MATERIAL[piece as PieceIndex]
+    score +=
+      piece < PieceIndex.BP
+        ? PST[piece][square]
+        : -PST[piece][mirrorSquare(square)]
   }
+  const king = heavy <= 2600 ? KING_END_PST : KING_MIDDLE_PST
+  iterateBits(position.pieces[PieceIndex.WK], (square) => {
+    score += king[square]
+  })
+  iterateBits(position.pieces[PieceIndex.BK], (square) => {
+    score -= king[mirrorSquare(square)]
+  })
   return score
 }
-

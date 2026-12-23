@@ -18,4 +18,3 @@ export const iterateBits = (board: bigint, cb: (square: number) => void) => {
     bits ^= lsb
   }
 }
-

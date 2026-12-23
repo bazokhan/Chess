@@ -116,6 +116,7 @@ export type SearchResult = {
   bestMove: BitboardMove | null
   evaluation: number
   depth: number
+  /** Expected continuation, in coordinate notation (e2e4). */
+  line: string[]
   metrics: SearchMetrics
 }
-

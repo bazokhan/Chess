@@ -1,6 +1,6 @@
 import { getCoordinates, getSquare } from 'controller/chess/coordinates'
 import { parseFenPosition } from 'controller/chess/fen'
-import { TCell, TPiece, TPlayer, TSquare } from 'types/Chess'
+import { TCell, TPlayer, TSquare } from 'types/Chess'
 import {
   BitboardMove,
   BitboardPosition,
@@ -70,12 +70,16 @@ const inferCastlingRights = (cells: TCell[]) => {
     map[cell.square] = cell
   }
   if (map.e1?.piece === 'wk' && !map.e1.moved) {
-    if (map.h1?.piece === 'wr' && !map.h1.moved) rights |= CastlingRights.WhiteKing
-    if (map.a1?.piece === 'wr' && !map.a1.moved) rights |= CastlingRights.WhiteQueen
+    if (map.h1?.piece === 'wr' && !map.h1.moved)
+      rights |= CastlingRights.WhiteKing
+    if (map.a1?.piece === 'wr' && !map.a1.moved)
+      rights |= CastlingRights.WhiteQueen
   }
   if (map.e8?.piece === 'bk' && !map.e8.moved) {
-    if (map.h8?.piece === 'br' && !map.h8.moved) rights |= CastlingRights.BlackKing
-    if (map.a8?.piece === 'br' && !map.a8.moved) rights |= CastlingRights.BlackQueen
+    if (map.h8?.piece === 'br' && !map.h8.moved)
+      rights |= CastlingRights.BlackKing
+    if (map.a8?.piece === 'br' && !map.a8.moved)
+      rights |= CastlingRights.BlackQueen
   }
   return rights
 }
@@ -119,8 +123,9 @@ export const createBitboardPositionFromCells = (
   const position = createEmptyPosition()
   const fenMeta = parseFenMeta(fen)
   position.sideToMove = fen ? fenMeta.sideToMove : turn
-  position.castlingRights =
-    fenMeta.castlingRights || inferCastlingRights(cells)
+  position.castlingRights = fen
+    ? fenMeta.castlingRights
+    : inferCastlingRights(cells)
   position.enPassantSquare = fenMeta.enPassantSquare
   position.halfmoveClock = fenMeta.halfmoveClock
   position.fullmoveNumber = fenMeta.fullmoveNumber
@@ -158,12 +163,20 @@ export const bitboardToCells = (position: BitboardPosition): TCell[] => {
   return result
 }
 
-const clearPieceAt = (position: BitboardPosition, piece: PieceIndex, square: number) => {
+const clearPieceAt = (
+  position: BitboardPosition,
+  piece: PieceIndex,
+  square: number
+) => {
   position.pieces[piece] &= ~sqBit(square)
   position.board[square] = -1
 }
 
-const setPieceAt = (position: BitboardPosition, piece: PieceIndex, square: number) => {
+const setPieceAt = (
+  position: BitboardPosition,
+  piece: PieceIndex,
+  square: number
+) => {
   position.pieces[piece] |= sqBit(square)
   position.board[square] = piece
 }
@@ -203,12 +216,15 @@ const updateCastlingRightsOnMove = (
   return rights
 }
 
-export const makeMove = (position: BitboardPosition, move: BitboardMove): UndoState => {
+export const makeMove = (
+  position: BitboardPosition,
+  move: BitboardMove
+): UndoState => {
   const undo: UndoState = {
     capturedPiece:
       move.flags & MoveFlags.EnPassant
         ? undefined
-        : (move.capturedPiece ?? undefined),
+        : move.capturedPiece ?? undefined,
     castlingRights: position.castlingRights,
     enPassantSquare: position.enPassantSquare,
     halfmoveClock: position.halfmoveClock,
@@ -265,9 +281,13 @@ export const makeMove = (position: BitboardPosition, move: BitboardMove): UndoSt
         : move.to - 8
       : -1
 
-  const isPawnMove = move.piece === PieceIndex.WP || move.piece === PieceIndex.BP
-  const isCapture = Boolean(move.flags & (MoveFlags.Capture | MoveFlags.EnPassant))
-  position.halfmoveClock = isPawnMove || isCapture ? 0 : position.halfmoveClock + 1
+  const isPawnMove =
+    move.piece === PieceIndex.WP || move.piece === PieceIndex.BP
+  const isCapture = Boolean(
+    move.flags & (MoveFlags.Capture | MoveFlags.EnPassant)
+  )
+  position.halfmoveClock =
+    isPawnMove || isCapture ? 0 : position.halfmoveClock + 1
   if (movingSide === 'b') {
     position.fullmoveNumber += 1
   }
@@ -323,7 +343,9 @@ export const unmakeMove = (
   recomputeOccupancy(position)
 }
 
-export const clonePosition = (position: BitboardPosition): BitboardPosition => ({
+export const clonePosition = (
+  position: BitboardPosition
+): BitboardPosition => ({
   ...position,
   pieces: clonePieces(position.pieces),
   board: cloneBoard(position.board)
@@ -338,7 +360,10 @@ export const createFenMove = (move: BitboardMove) => {
   return `${from}${to}${promotion}`
 }
 
-export const inferMovedCell = (cells: TCell[], squareIndex: number): TCell | null => {
+export const inferMovedCell = (
+  cells: TCell[],
+  squareIndex: number
+): TCell | null => {
   const square = indexToSquare(squareIndex)
   const found = cells.find((cell) => cell.square === square)
   return found ?? null
@@ -349,4 +374,3 @@ export const boardLabel = (index: number) => {
   const rank = 8 - Math.floor(index / 8)
   return `${file}${rank}`
 }
-

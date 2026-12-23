@@ -1,4 +1,3 @@
-Allow castling using the rook
-Fix history navigation
-Create checks
-En passant
+- Better evaluation: pawn structure, king safety, mobility
+- Opening book
+- Faster attack lookups for sliding pieces

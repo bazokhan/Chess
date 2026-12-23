@@ -11,8 +11,8 @@ describe('HighLight geometry', () => {
 
   it('keeps centered capture marker with relative sizing', () => {
     const { container } = render(<HighLight x={4} y={4} variant="availableCapture" />)
-    expect(container.innerHTML).toContain('h-[84%]')
-    expect(container.innerHTML).toContain('w-[84%]')
+    expect(container.innerHTML).toContain('h-[80%]')
+    expect(container.innerHTML).toContain('w-[80%]')
   })
 })
 
